@@ -34,3 +34,16 @@ def request_json(method: str, path: str, payload: dict | None = None, timeout: f
 
 def deshacer_ultimo_pago(credito_id: int):
     return request_json("DELETE", f"/api/creditos/{credito_id}/pagos/ultimo")
+
+def listar_cuentas_fijas(propiedad: str | None = None):
+    params = {"propiedad": propiedad} if propiedad else None
+    return request_json("GET", "/api/cuentas-fijas", params=params)
+
+def crear_cuenta_fija(payload: dict):
+    return request_json("POST", "/api/cuentas-fijas", json=payload)
+
+def actualizar_cuenta_fija(cuenta_id: int, payload: dict):
+    return request_json("PUT", f"/api/cuentas-fijas/{cuenta_id}", json=payload)
+
+def eliminar_cuenta_fija(cuenta_id: int):
+    return request_json("DELETE", f"/api/cuentas-fijas/{cuenta_id}")
