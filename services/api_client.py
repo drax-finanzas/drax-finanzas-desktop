@@ -47,3 +47,20 @@ def actualizar_cuenta_fija(cuenta_id: int, payload: dict):
 
 def eliminar_cuenta_fija(cuenta_id: int):
     return request_json("DELETE", f"/api/cuentas-fijas/{cuenta_id}")
+
+def listar_ingresos(mes: str | None = None, titular: str | None = None):
+    params = {}
+    if mes:
+        params["mes"] = mes
+    if titular:
+        params["titular"] = titular
+    return request_json("GET", "/api/ingresos", params=params or None)
+
+def crear_ingreso(payload: dict):
+    return request_json("POST", "/api/ingresos", json=payload)
+
+def actualizar_ingreso(ingreso_id: int, payload: dict):
+    return request_json("PUT", f"/api/ingresos/{ingreso_id}", json=payload)
+
+def eliminar_ingreso(ingreso_id: int):
+    return request_json("DELETE", f"/api/ingresos/{ingreso_id}")
