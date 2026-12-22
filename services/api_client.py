@@ -1,0 +1,36 @@
+import json
+import os
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+API_BASE_URL = os.getenv("DRAX_API_URL", "http://localhost:8080").rstrip("/")
+USE_API = os.getenv("DRAX_USE_API", "false").lower() in ("1", "true", "yes")
+
+
+def api_disponible(timeout: float = 1.5) -> bool:
+    if not USE_API:
+        return False
+    try:
+        with urlopen(f"{API_BASE_URL}/api/creditos/resumen", timeout=timeout) as resp:
+            return 200 <= resp.status < 300
+    except (URLError, TimeoutError, OSError):
+        return False
+
+
+def request_json(method: str, path: str, payload: dict | None = None, timeout: float = 5.0):
+    url = f"{API_BASE_URL}{path}"
+    data = json.dumps(payload).encode("utf-8") if payload is not None else None
+    headers = {"Accept": "application/json"}
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+    req = Request(url, data=data, headers=headers, method=method.upper())
+    try:
+        with urlopen(req, timeout=timeout) as resp:
+            body = resp.read().decode("utf-8")
+            return json.loads(body) if body else None
+    except HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"HTTP {exc.code} en {method.upper()} {path}: {detail}") from exc
+
+def deshacer_ultimo_pago(credito_id: int):
+    return request_json("DELETE", f"/api/creditos/{credito_id}/pagos/ultimo")
